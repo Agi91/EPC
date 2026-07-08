@@ -69,11 +69,48 @@ class QdrantCollectionManager(CollectionManagerInterface):
                     distance=distance
                 )
             )
-            logger.info("Collection '{}' created successfully.", collection_name)
+            logger.info("Collection '{}' created successfully. Setting up payload indexes...", collection_name)
+            self.create_payload_indexes(collection_name)
             return True
         except Exception as e:
             logger.error("Failed to create collection '{}': {}", collection_name, str(e))
             raise CollectionError(f"Failed to create collection '{collection_name}': {str(e)}") from e
+
+    def create_payload_indexes(self, collection_name: str) -> bool:
+        """Safely creates payload keyword indexes for document_id and file_name if not present.
+
+        Args:
+            collection_name: Target collection name.
+
+        Returns:
+            bool: True if completed.
+        """
+        try:
+            client = self._get_client()
+            col_info = client.get_collection(collection_name=collection_name)
+            existing_indexes = col_info.payload_schema or {}
+
+            # Create document_id keyword index if missing
+            if "document_id" not in existing_indexes:
+                logger.info("Creating payload index for 'document_id' in collection '{}'...", collection_name)
+                client.create_payload_index(
+                    collection_name=collection_name,
+                    field_name="document_id",
+                    field_schema=qmodels.PayloadSchemaType.KEYWORD
+                )
+
+            # Create file_name keyword index if missing
+            if "file_name" not in existing_indexes:
+                logger.info("Creating payload index for 'file_name' in collection '{}'...", collection_name)
+                client.create_payload_index(
+                    collection_name=collection_name,
+                    field_name="file_name",
+                    field_schema=qmodels.PayloadSchemaType.KEYWORD
+                )
+            return True
+        except Exception as e:
+            logger.warning("Failed to verify/create payload indexes for '{}': {}", collection_name, str(e))
+            return False
 
     def delete_collection(self, collection_name: str) -> bool:
         """Deletes collection from the Qdrant database.

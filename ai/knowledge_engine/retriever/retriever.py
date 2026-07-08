@@ -81,7 +81,12 @@ class QdrantRetriever(RetrieverInterface):
             retrieved_chunks = []
             for hit in search_results.points:
                 payload = hit.payload or {}
-                retrieved_chunks.append(RetrievedChunk(
+                # Instrumentation Logging
+                logger.info("[INSTRUMENTATION] payload: {}", payload)
+                logger.info("[INSTRUMENTATION] payload.keys(): {}", list(payload.keys()))
+                logger.info("[INSTRUMENTATION] payload.get('text'): {}", repr(payload.get("text")))
+                
+                chunk = RetrievedChunk(
                     chunk_id=payload.get("chunk_id") or str(hit.id),
                     text=payload.get("text") or "",
                     score=hit.score,
@@ -93,7 +98,8 @@ class QdrantRetriever(RetrieverInterface):
                         k: v for k, v in payload.items()
                         if k not in ["chunk_id", "text", "page_numbers", "section_heading", "document_id", "file_name"]
                     }
-                ))
+                )
+                retrieved_chunks.append(chunk)
 
             logger.info("Retrieved {} matching vector chunks from vector store.", len(retrieved_chunks))
             return retrieved_chunks

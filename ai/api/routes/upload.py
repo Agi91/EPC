@@ -87,6 +87,8 @@ async def upload_document(
         for emb in vector_embeddings:
             emb.metadata_reference["document_id"] = document_id
             emb.metadata_reference["file_name"] = file.filename
+            logger.info("[TRACE: upload.py] Modified metadata_reference keys: {}", list(emb.metadata_reference.keys()))
+            logger.info("[TRACE: upload.py] Modified metadata_reference['text']: {}", repr(emb.metadata_reference.get("text")))
 
         # 3. Upsert coordinates vectors into Qdrant index collection
         logger.debug("Upserting vectors into Qdrant collection '{}'.", settings.COLLECTION_NAME)

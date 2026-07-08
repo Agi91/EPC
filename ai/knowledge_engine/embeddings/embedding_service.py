@@ -106,14 +106,21 @@ class EmbeddingService:
         # Re-associate vector outputs with source IDs and chunk contexts
         vector_embeddings = []
         for idx, chunk in enumerate(chunks):
+            logger.info("[TRACE: embed_chunks] chunk.text: {}", repr(chunk.text[:60]))
+            
+            metadata = {
+                "chunk_id": chunk.chunk_id,
+                "text": chunk.text,
+                "page_numbers": chunk.page_numbers,
+                "section_heading": chunk.section_heading,
+                **chunk.chunk_metadata
+            }
+            logger.info("[TRACE: embed_chunks] metadata_reference keys: {}", list(metadata.keys()))
+            
             vector_embeddings.append(VectorEmbedding(
                 chunk_id=chunk.chunk_id,
                 embedding=vectors[idx],
-                metadata_reference={
-                    "page_numbers": chunk.page_numbers,
-                    "section_heading": chunk.section_heading,
-                    **chunk.chunk_metadata
-                }
+                metadata_reference=metadata
             ))
 
         return vector_embeddings

@@ -75,6 +75,79 @@ class QdrantVectorService(VectorServiceInterface):
 
         try:
             client = self._get_client()
+            
+            # Determine expected vector dimension size dynamically from input embeddings (e.g. support custom dimensions during tests)
+            expected_size = len(embeddings[0].embedding) if (embeddings and len(embeddings) > 0) else 384
+
+            # Ensure collection exists and is configured for unnamed vectors
+            try:
+                col_info = client.get_collection(collection_name=collection_name)
+                vectors_config = col_info.config.params.vectors
+                
+                is_named = isinstance(vectors_config, dict)
+                size_mismatch = False
+                
+                if is_named:
+                    found_info = "named vector: " + ", ".join(vectors_config.keys())
+                else:
+                    size = getattr(vectors_config, "size", None)
+                    distance = getattr(vectors_config, "distance", None)
+                    found_info = f"unnamed vector, size: {size}, distance: {distance}"
+                    if size != expected_size:
+                        size_mismatch = True
+                        
+                if is_named or size_mismatch:
+                    err_msg = (
+                        f"Qdrant collection schema mismatch.\n\n"
+                        f"Expected:\n"
+                        f"- unnamed vector\n"
+                        f"- size: {expected_size}\n"
+                        f"- distance: Cosine\n\n"
+                        f"Found:\n"
+                        f"- {found_info}\n\n"
+                        f"Please recreate the collection with the correct schema."
+                    )
+                    logger.error(err_msg)
+                    raise ValueError(err_msg)
+            except ValueError as val_err:
+                raise val_err
+            except Exception:
+                logger.info("Qdrant collection '{}' does not exist. Creating it...", collection_name)
+                client.create_collection(
+                    collection_name=collection_name,
+                    vectors_config=qmodels.VectorParams(
+                        size=expected_size,
+                        distance=qmodels.Distance.COSINE
+                    )
+                )
+            
+            # Ensure payload keyword indexes exist before inserting vectors
+            try:
+                col_info = client.get_collection(collection_name=collection_name)
+                existing_indexes = col_info.payload_schema or {}
+                if "document_id" not in existing_indexes:
+                    logger.info("Creating payload index for 'document_id' in collection '{}'...", collection_name)
+                    client.create_payload_index(
+                        collection_name=collection_name,
+                        field_name="document_id",
+                        field_schema=qmodels.PayloadSchemaType.KEYWORD
+                    )
+                if "file_name" not in existing_indexes:
+                    logger.info("Creating payload index for 'file_name' in collection '{}'...", collection_name)
+                    client.create_payload_index(
+                        collection_name=collection_name,
+                        field_name="file_name",
+                        field_schema=qmodels.PayloadSchemaType.KEYWORD
+                    )
+            except Exception as index_err:
+                logger.warning("Failed to verify/create payload indexes during insert: {}", str(index_err))
+
+            # Instrumentation Logging
+            for emb in embeddings:
+                logger.info("[INSTRUMENTATION] emb.metadata_reference: {}", emb.metadata_reference)
+                logger.info("[INSTRUMENTATION] emb.metadata_reference.keys(): {}", list(emb.metadata_reference.keys()))
+                logger.info("[INSTRUMENTATION] emb.metadata_reference.get('text'): {}", repr(emb.metadata_reference.get("text")))
+
             client.upsert(
                 collection_name=collection_name,
                 points=points
