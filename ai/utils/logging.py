@@ -47,7 +47,7 @@ def setup_logging() -> None:
             log_file,
             format=file_format,
             level="DEBUG" if settings.APP_ENV == "development" else "INFO",
-            rotation="10 MB",
+            rotation="1 day",
             retention="30 days",
             compression="zip",
             backtrace=True,

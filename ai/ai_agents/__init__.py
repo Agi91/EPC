@@ -42,6 +42,39 @@ from ai.ai_agents.orchestrator import (
     bootstrap_orchestrator,
     OrchestratorError,
 )
+from ai.ai_agents.intelligence_models import (
+    ComplianceResult,
+    ComplianceIssue,
+    Recommendation,
+    RuleEvaluation,
+    InsightReport,
+    ProjectHealth,
+    QualityMetrics,
+)
+from ai.ai_agents.compliance import (
+    ComplianceEngine,
+    SpecificationChecker,
+    DeviationDetector,
+    QualityValidator,
+    ComplianceError,
+    ValidationError,
+)
+from ai.ai_agents.recommendation import (
+    RecommendationEngine,
+    ActionGenerator,
+    PriorityEngine,
+    RecommendationError,
+)
+from ai.ai_agents.rule_engine import (
+    RuleEvaluator,
+    DEFAULT_EPC_RULES,
+    RuleEngineError,
+)
+from ai.ai_agents.insights import (
+    InsightEngine,
+    SummaryBuilder,
+    InsightError,
+)
 
 __all__ = [
     "AIRequest",
@@ -74,4 +107,27 @@ __all__ = [
     "AIOrchestrator",
     "bootstrap_orchestrator",
     "OrchestratorError",
+    "ComplianceResult",
+    "ComplianceIssue",
+    "Recommendation",
+    "RuleEvaluation",
+    "InsightReport",
+    "ProjectHealth",
+    "QualityMetrics",
+    "ComplianceEngine",
+    "SpecificationChecker",
+    "DeviationDetector",
+    "QualityValidator",
+    "ComplianceError",
+    "ValidationError",
+    "RecommendationEngine",
+    "ActionGenerator",
+    "PriorityEngine",
+    "RecommendationError",
+    "RuleEvaluator",
+    "DEFAULT_EPC_RULES",
+    "RuleEngineError",
+    "InsightEngine",
+    "SummaryBuilder",
+    "InsightError",
 ]

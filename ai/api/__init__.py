@@ -1,3 +1,3 @@
-from ai.api.routes import router as system_router
+from ai.api.router import router
 
-__all__ = ["system_router"]
+__all__ = ["router"]

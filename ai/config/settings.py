@@ -127,6 +127,18 @@ class Settings(BaseSettings):
         default=10,
         description="Number of recent messages to preserve in sliding conversation memory window"
     )
+    COMPLIANCE_THRESHOLD: float = Field(
+        default=0.8,
+        description="Minimum score threshold required for a specification to be compliant"
+    )
+    QUALITY_THRESHOLD: float = Field(
+        default=0.75,
+        description="Minimum document completeness percentage score required"
+    )
+    RECOMMENDATION_LIMIT: int = Field(
+        default=5,
+        description="Maximum count of recommendations returned in intelligence logs"
+    )
 
 
 # Instantiate settings as a singleton for import across modules
