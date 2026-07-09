@@ -107,3 +107,61 @@ class QdrantRetriever(RetrieverInterface):
         except Exception as e:
             logger.error("Qdrant similarity search failed in collection '{}': {}", collection_name, str(e))
             raise RetrieverError(f"Similarity search query failed: {str(e)}") from e
+
+    def retrieve_by_document(self, document_id: str, limit: int = 1000) -> List[RetrievedChunk]:
+        """Queries the vector database to retrieve all chunks matching a document ID filter using Scroll.
+
+        Args:
+            document_id: Target document ID.
+            limit: Maximum count of retrieved blocks.
+
+        Returns:
+            List[RetrievedChunk]: Chunks associated with the document.
+        """
+        logger.info("Executing Qdrant scroll query for document: '{}' (Limit: {})", document_id, limit)
+        collection_name = settings.COLLECTION_NAME
+
+        query_filter = qmodels.Filter(
+            must=[
+                qmodels.FieldCondition(
+                    key="document_id",
+                    match=qmodels.MatchValue(value=document_id)
+                )
+            ]
+        )
+
+        try:
+            client = self._get_client()
+            scroll_results = client.scroll(
+                collection_name=collection_name,
+                scroll_filter=query_filter,
+                limit=limit,
+                with_payload=True,
+                with_vectors=False
+            )
+
+            points, _ = scroll_results
+            retrieved_chunks = []
+            for record in points:
+                payload = record.payload or {}
+                chunk = RetrievedChunk(
+                    chunk_id=payload.get("chunk_id") or str(record.id),
+                    text=payload.get("text") or "",
+                    score=1.0,
+                    page_numbers=payload.get("page_numbers") or [1],
+                    section_heading=payload.get("section_heading"),
+                    document_id=payload.get("document_id"),
+                    file_name=payload.get("file_name"),
+                    custom_metadata={
+                        k: v for k, v in payload.items()
+                        if k not in ["chunk_id", "text", "page_numbers", "section_heading", "document_id", "file_name"]
+                    }
+                )
+                retrieved_chunks.append(chunk)
+
+            logger.info("Scrolled {} chunks matching document ID '{}'.", len(retrieved_chunks), document_id)
+            return retrieved_chunks
+
+        except Exception as e:
+            logger.error("Qdrant scroll retrieval failed in collection '{}': {}", collection_name, str(e))
+            raise RetrieverError(f"Scroll retrieval query failed: {str(e)}") from e

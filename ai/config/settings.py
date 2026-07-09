@@ -108,7 +108,7 @@ class Settings(BaseSettings):
         description="Maximum search duration query timeout in seconds"
     )
     GROQ_MODEL_NAME: str = Field(
-        default="llama3-8b-8192",
+        default="meta-llama/llama-4-scout-17b-16e-instruct",
         description="Name of the default Groq LLM model to execute"
     )
     TEMPERATURE: float = Field(

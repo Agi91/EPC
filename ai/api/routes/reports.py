@@ -54,18 +54,20 @@ async def generate_unified_report(
 
         metadata = profile.get("metadata") or {}
 
-        # Retrieve document text chunks from Qdrant
-        logger.debug("Retrieving indexed text chunks for document '{}'.", document_id)
-        query_vector = [0.0] * 384
-        search_res = search_service.search(
-            query_text="",
-            query_vector=query_vector,
-            top_k=1000,
-            score_threshold=0.0,
-            filters={"document_id": document_id}
+        # Retrieve document text chunks from Qdrant using the search-free Scroll API
+        logger.debug("Retrieving indexed text chunks for document '{}' from Qdrant.", document_id)
+        import time
+        start_retrieval = time.time()
+        chunks = search_service.get_document_chunks(document_id)
+        retrieval_latency = time.time() - start_retrieval
+        
+        logger.info(
+            "Report retrieval metrics: document_id='{}', retrieved_chunks={}, latency={:.4f}s",
+            document_id,
+            len(chunks),
+            retrieval_latency
         )
 
-        chunks = search_res.results
         if not chunks:
             logger.error("No chunks indexed for document ID: '{}'", document_id)
             raise HTTPException(

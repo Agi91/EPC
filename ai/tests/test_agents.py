@@ -147,7 +147,7 @@ def test_groq_client_generate(mock_groq):
 
     assert res.content == "This design complies with the 2-hour fire wall standard."
     assert res.token_usage.total_tokens == 120
-    assert res.model_name == "llama3-8b-8192"
+    assert res.model_name == "meta-llama/llama-4-scout-17b-16e-instruct"
     assert mock_groq.chat.completions.create.called
 
 

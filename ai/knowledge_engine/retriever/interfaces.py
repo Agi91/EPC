@@ -30,6 +30,19 @@ class RetrieverInterface(ABC):
         """
         pass
 
+    @abstractmethod
+    def retrieve_by_document(self, document_id: str, limit: int = 1000) -> List[RetrievedChunk]:
+        """Queries the vector database to retrieve all chunks matching a document ID filter using Scroll.
+
+        Args:
+            document_id: Target document ID.
+            limit: Maximum count of retrieved blocks.
+
+        Returns:
+            List[RetrievedChunk]: Chunks associated with the document.
+        """
+        pass
+
 
 class SearchServiceInterface(ABC):
     """Interface orchestrating vector queries, reranking, and citation generation."""
@@ -57,5 +70,18 @@ class SearchServiceInterface(ABC):
 
         Raises:
             SearchError: If search process orchestrations crash.
+        """
+        pass
+
+    @abstractmethod
+    def get_document_chunks(self, document_id: str, limit: int = 1000) -> List[RetrievedChunk]:
+        """Retrieves all chunks matching a document ID filter from Qdrant without vector search.
+
+        Args:
+            document_id: Target document ID.
+            limit: Maximum count of retrieved blocks.
+
+        Returns:
+            List[RetrievedChunk]: Chunks associated with the document.
         """
         pass

@@ -87,18 +87,10 @@ async def get_dashboard_summary(
                 first_metadata = registered_items[0].metadata
 
                 # Retrieve chunks for first document to build health indicators
-                query_vector = [0.0] * 384
-                search_res = search_service.search(
-                    query_text="",
-                    query_vector=query_vector,
-                    top_k=1000,
-                    score_threshold=0.0,
-                    filters={"document_id": first_doc_id}
-                )
-                
-                if search_res.results:
+                chunks = search_service.get_document_chunks(first_doc_id)
+                if chunks:
                     logger.debug("Compiling project health metrics using: '{}'", first_doc_id)
-                    report = insight_engine.generate_report(first_doc_id, first_metadata, search_res.results)
+                    report = insight_engine.generate_report(first_doc_id, first_metadata, chunks)
                     agg_health = report.project_health
             except Exception as health_err:
                 logger.warning("Failed to evaluate aggregate health metrics: {}", str(health_err))
@@ -126,6 +118,7 @@ async def get_dashboard_summary(
 async def get_document_risk(
     document_id: str,
     knowledge_service: KnowledgeService = Depends(get_knowledge_service),
+    embedding_service: EmbeddingService = Depends(get_embedding_service),
     search_service: SearchService = Depends(get_search_service),
     risk_engine: RiskEngine = Depends(get_risk_engine)
 ) -> RiskResponse:
@@ -134,6 +127,7 @@ async def get_document_risk(
     Args:
         document_id: Target document unique identifier.
         knowledge_service: Injected document registry store facade.
+        embedding_service: Injected embedding model service.
         search_service: Injected similarity search service.
         risk_engine: Injected safety and schedule risk engine.
 
@@ -152,16 +146,8 @@ async def get_document_risk(
 
     try:
         # Retrieve chunks associated with document ID to evaluate risk severity
-        query_vector = [0.0] * 384
-        search_res = search_service.search(
-            query_text="",
-            query_vector=query_vector,
-            top_k=1000,
-            score_threshold=0.0,
-            filters={"document_id": document_id}
-        )
-
-        risk_data = risk_engine.analyze_risk(search_res.results)
+        chunks = search_service.get_document_chunks(document_id)
+        risk_data = risk_engine.analyze_risk(chunks)
 
         return RiskResponse(
             document_id=document_id,

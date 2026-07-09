@@ -746,7 +746,7 @@ Environment configurations are managed within the local `.env` file (copied from
 Key configurations:
 - `APP_NAME`, `VERSION`, `APP_ENV`, `APP_HOST`, `APP_PORT`, `LOG_LEVEL`
 - `QDRANT_URL` (memory, local, or cloud URL), `QDRANT_API_KEY`
-- `GROQ_API_KEY`, `GROQ_MODEL_NAME` (e.g. `llama3-8b-8192`)
+- `GROQ_API_KEY`, `GROQ_MODEL_NAME` (e.g. `meta-llama/llama-4-scout-17b-16e-instruct`)
 - `COMPLIANCE_THRESHOLD` (0.8), `QUALITY_THRESHOLD` (0.75), `RECOMMENDATION_LIMIT` (5)
 
 ### Config Settings

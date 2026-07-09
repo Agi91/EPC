@@ -241,3 +241,18 @@ def test_retriever_exceptions(retriever):
             top_k=2,
             score_threshold=0.1
         )
+
+
+def test_scroll_retrieval_by_document(seeded_db, retriever, search_service):
+    """Verifies that scroll-based retrieval successfully fetches all chunks for a document ID."""
+    # Retrieve doc_001 (should return chunk_a and chunk_b)
+    chunks = retriever.retrieve_by_document("doc_001")
+    assert len(chunks) == 2
+    chunk_ids = {c.chunk_id for c in chunks}
+    assert "chunk_a" in chunk_ids
+    assert "chunk_b" in chunk_ids
+
+    # Retrieve doc_002 (should return chunk_c)
+    chunks_doc2 = search_service.get_document_chunks("doc_002")
+    assert len(chunks_doc2) == 1
+    assert chunks_doc2[0].chunk_id == "chunk_c"

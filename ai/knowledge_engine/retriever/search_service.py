@@ -131,3 +131,16 @@ class SearchService(SearchServiceInterface):
             citations=citations,
             metadata=search_metadata
         )
+
+    def get_document_chunks(self, document_id: str, limit: int = 1000) -> List[RetrievedChunk]:
+        """Retrieves all chunks matching a document ID filter from Qdrant without vector search.
+
+        Args:
+            document_id: Target document ID.
+            limit: Maximum count of retrieved blocks.
+
+        Returns:
+            List[RetrievedChunk]: Chunks associated with the document.
+        """
+        logger.info("Initializing search-free document chunks retrieval for ID: '{}'", document_id)
+        return self.retriever.retrieve_by_document(document_id, limit)

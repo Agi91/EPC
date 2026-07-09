@@ -193,7 +193,7 @@ def test_chat_endpoint(mock_groq_completions):
             search_latency_seconds=0.02,
             llm_latency_seconds=0.08,
             token_usage=TokenUsage(prompt_tokens=100, completion_tokens=50, total_tokens=150),
-            model_name="llama3-8b-8192"
+            model_name="meta-llama/llama-4-scout-17b-16e-instruct"
         )
     )
 
@@ -233,11 +233,11 @@ def test_compliance_and_recommendation_endpoints():
         metadata=SearchMetadata(query_latency_seconds=0.0, top_k=1, score_threshold=0.0, filters_applied={}, reranker_applied="")
     )
 
-    with patch("ai.api.routes.compliance.SearchService.search") as mock_search, \
-         patch("ai.api.routes.recommendation.SearchService.search") as mock_search_rec:
+    with patch("ai.api.routes.compliance.SearchService.get_document_chunks") as mock_search, \
+         patch("ai.api.routes.recommendation.SearchService.get_document_chunks") as mock_search_rec:
         
-        mock_search.return_value = mock_chunks
-        mock_search_rec.return_value = mock_chunks
+        mock_search.return_value = mock_chunks.results
+        mock_search_rec.return_value = mock_chunks.results
 
         # 1. Test compliance auditing
         comp_payload = {"document_id": "doc_api_test_01"}
@@ -284,10 +284,10 @@ def test_reports_endpoints():
     )
 
     with patch("ai.api.routes.reports.KnowledgeService.get_document_profile") as mock_get_profile, \
-         patch("ai.api.routes.reports.SearchService.search") as mock_search:
+         patch("ai.api.routes.reports.SearchService.get_document_chunks") as mock_search:
         
         mock_get_profile.return_value = mock_profile
-        mock_search.return_value = mock_search_res
+        mock_search.return_value = mock_search_res.results
 
         # Test POST generate report
         res_report = client.post("/api/v1/reports/generate?document_id=doc_report_test")
@@ -348,11 +348,11 @@ def test_project_dashboard_summary():
 
     with patch("ai.api.routes.project.KnowledgeService.list_documents") as mock_list, \
          patch("ai.api.routes.project.KnowledgeService.get_document_profile") as mock_profile_get, \
-         patch("ai.api.routes.project.SearchService.search") as mock_search:
+         patch("ai.api.routes.project.SearchService.get_document_chunks") as mock_search:
         
         mock_list.return_value = mock_doc_list
         mock_profile_get.return_value = mock_profile
-        mock_search.return_value = mock_search_res
+        mock_search.return_value = mock_search_res.results
 
         res_dash = client.get("/api/v1/project/dashboard")
         assert res_dash.status_code == 200
@@ -428,10 +428,10 @@ def test_risk_endpoint():
     )
 
     with patch("ai.api.routes.project.KnowledgeService.get_document_profile") as mock_profile_get, \
-         patch("ai.api.routes.project.SearchService.search") as mock_search:
+         patch("ai.api.routes.project.SearchService.get_document_chunks") as mock_search:
         
         mock_profile_get.return_value = mock_profile
-        mock_search.return_value = mock_search_res
+        mock_search.return_value = mock_search_res.results
 
         res_risk = client.get("/api/v1/project/doc_risk_test/risk")
         assert res_risk.status_code == 200

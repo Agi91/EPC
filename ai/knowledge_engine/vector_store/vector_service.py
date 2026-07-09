@@ -121,27 +121,6 @@ class QdrantVectorService(VectorServiceInterface):
                     )
                 )
             
-            # Ensure payload keyword indexes exist before inserting vectors
-            try:
-                col_info = client.get_collection(collection_name=collection_name)
-                existing_indexes = col_info.payload_schema or {}
-                if "document_id" not in existing_indexes:
-                    logger.info("Creating payload index for 'document_id' in collection '{}'...", collection_name)
-                    client.create_payload_index(
-                        collection_name=collection_name,
-                        field_name="document_id",
-                        field_schema=qmodels.PayloadSchemaType.KEYWORD
-                    )
-                if "file_name" not in existing_indexes:
-                    logger.info("Creating payload index for 'file_name' in collection '{}'...", collection_name)
-                    client.create_payload_index(
-                        collection_name=collection_name,
-                        field_name="file_name",
-                        field_schema=qmodels.PayloadSchemaType.KEYWORD
-                    )
-            except Exception as index_err:
-                logger.warning("Failed to verify/create payload indexes during insert: {}", str(index_err))
-
             # Instrumentation Logging
             for emb in embeddings:
                 logger.info("[INSTRUMENTATION] emb.metadata_reference: {}", emb.metadata_reference)

@@ -38,18 +38,20 @@ async def evaluate_compliance(
     logger.info("Evaluating compliance for document: '{}'", request.document_id)
 
     try:
-        # Retrieve all chunks for the document using search service with zero threshold
+        # Retrieve all chunks for the document from Qdrant using the search-free Scroll API
         logger.debug("Retrieving indexed text chunks for document '{}' from Qdrant.", request.document_id)
-        query_vector = [0.0] * 384
-        search_res = search_service.search(
-            query_text="",
-            query_vector=query_vector,
-            top_k=1000,
-            score_threshold=0.0,
-            filters={"document_id": request.document_id}
+        import time
+        start_retrieval = time.time()
+        chunks = search_service.get_document_chunks(request.document_id)
+        retrieval_latency = time.time() - start_retrieval
+        
+        logger.info(
+            "Compliance retrieval metrics: document_id='{}', retrieved_chunks={}, latency={:.4f}s",
+            request.document_id,
+            len(chunks),
+            retrieval_latency
         )
 
-        chunks = search_res.results
         if not chunks:
             logger.error("No chunks indexed for document ID: '{}'", request.document_id)
             raise HTTPException(
