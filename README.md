@@ -397,9 +397,9 @@ This project is licensed under the **MIT License**.
 
 ## ✍️ Author
 * **Technical Architect & Solutions Engineer**
-* **GitHub**: [@architect-profile](https://github.com)
-* **LinkedIn**: [/in/architect-profile](https://linkedin.com)
-* **Email**: `architect@platform.com`
+* **GitHub**: [@architect-profile](https://github.com/Agi91)
+* **LinkedIn**: [/in/architect-profile](www.linkedin.com/in/umashakar89)
+* **Email**: `umashankarsahu6691@gmail.com`
 
 ---
 <p align="center">Made with ❤️ for Data Centre EPC Project Deliveries</p>
