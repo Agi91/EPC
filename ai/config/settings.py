@@ -4,11 +4,11 @@ from typing import Optional
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Resolve the AI project root dynamically
-BASE_DIR = Path(__file__).resolve().parent.parent
+# Resolve the project root dynamically
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 # Dynamically locate the .env file
-env_path = BASE_DIR / ".env"
+env_path = PROJECT_ROOT / ".env"
 if not env_path.exists():
     env_path = Path(".env")  # Fallback to current working directory
 

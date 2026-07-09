@@ -9,8 +9,7 @@ from dotenv import load_dotenv
 current_dir = Path(__file__).resolve().parent
 sys.path.insert(0, str(current_dir))
 
-# Load local environment configuration
-load_dotenv(current_dir / "ai" / ".env")
+# Load local environment configuration from project root
 load_dotenv(current_dir / ".env")
 
 def recreate_qdrant_collection():
