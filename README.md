@@ -397,8 +397,8 @@ This project is licensed under the **MIT License**.
 
 ## ✍️ Author
 * **Technical Architect & Solutions Engineer**
-* **GitHub**: [@architect-profile](https://github.com/Agi91)
-* **LinkedIn**: [/in/architect-profile](www.linkedin.com/in/umashakar89)
+* **GitHub**: [https://github.com/Agi91](https://github.com/Agi91)
+* **LinkedIn**: [www.linkedin.com/in/umashakar89](www.linkedin.com/in/umashakar89)
 * **Email**: `umashankarsahu6691@gmail.com`
 
 ---
